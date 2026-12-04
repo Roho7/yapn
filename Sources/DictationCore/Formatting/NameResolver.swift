@@ -4,10 +4,14 @@ struct NameResolver {
     private let byKey: [String: String]
 
     init(names: [String]) {
+        self.init(pairs: names.map { (spoken: $0, written: $0) })
+    }
+
+    init(pairs: [(spoken: String, written: String)]) {
         var byKey: [String: String] = [:]
-        for name in names {
-            let key = normalizedName(name)
-            if !key.isEmpty, byKey[key] == nil { byKey[key] = name }
+        for pair in pairs {
+            let key = normalizedName(pair.spoken)
+            if !key.isEmpty, byKey[key] == nil { byKey[key] = pair.written }
         }
         self.byKey = byKey
     }

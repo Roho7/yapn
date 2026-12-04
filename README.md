@@ -67,6 +67,21 @@ open src/lib/auth.ts
 
 Skill names are matched against the skills you actually have installed. Yapn never invents one.
 
+### Your own words
+
+Yapn mishears names it has never met. Tell it yours. Put one term per line in `~/Library/Application Support/Yapn/words.txt`:
+
+```
+# Written form, then what Yapn tends to hear
+Supabase: superbase, super base
+Periskope: periscope
+/roho-mode
+Grok
+Grok bot
+```
+
+Yapn always writes the left side. Say it the way it's written and it just works, so `/roho-mode` catches "roho mode" with no extras. The words after the colon are mishearings to fix. Blank lines and lines starting with `#` are skipped, and Yapn picks up changes the next time you open its menu.
+
 ### Read the room
 
 The same sentence means different things in different places. Yapn knows the difference.
