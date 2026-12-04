@@ -64,9 +64,11 @@ enum Element {
 let sentencePunctuation: Set<Character> = [",", ".", "?", "!", ";", ":"]
 
 /// The engine sometimes writes a slash and the word for it ("src/slash lib"). Only the spoken word is kept,
-/// so the rules decide the spacing instead of the engine.
+/// so the rules decide the spacing instead of the engine. It also glues the next word onto "rate"
+/// ("at the rategmail.com"), but leaves real words like "rates" and "rating" alone.
 func lex(_ raw: String) -> [Word] {
     raw.replacing(#/\/((?:forward\s+)?slash)\b/#.ignoresCase(), with: { " " + $0.1 })
+        .replacing(#/\b(at\s+the\s+rate)(?!(?:s|d|r|rs|ing)\b)(?=\w)/#.ignoresCase(), with: { $0.1 + " " })
         .split(whereSeparator: \.isWhitespace)
         .map { token in
             var text = String(token)
@@ -178,6 +180,7 @@ func neighbours(of index: Int, in elements: [Element]) -> Neighbours {
     return Neighbours(
         previous: index > 0 ? elements[index - 1] : nil,
         next: index + 1 < elements.count ? elements[index + 1] : nil,
+        afterNext: index + 2 < elements.count ? elements[index + 2] : nil,
         continuesFlag: continuesFlag
     )
 }

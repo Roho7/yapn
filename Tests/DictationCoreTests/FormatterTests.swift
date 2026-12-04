@@ -42,6 +42,48 @@ struct SpokenSymbolTests {
     @Test func loneDashOutsideAFlagStaysAWord() {
         #expect(format("I will dash off a note", context: none) == "I will dash off a note")
     }
+
+    @Test func atTheRateWritesAnEmailAt() {
+        #expect(format("roho at the rate gmail dot com", context: none) == "roho@gmail.com")
+        #expect(format("at the rate roho", context: none) == "@roho")
+        #expect(format("ask at the rate roho about it", context: none) == "ask @roho about it")
+        #expect(format("roho at sign gmail dot com", context: none) == "roho@gmail.com")
+    }
+
+    @Test func atTheRateOfStaysEnglish() {
+        #expect(format("paid at the rate of ten", context: none) == "paid at the rate of ten")
+        #expect(format("it ends at the rate.", context: none) == "it ends at the rate.")
+    }
+
+    @Test func engineGluedRateIsSplit() {
+        #expect(format("Email Rojo at the rategmail.com.", context: none) == "Email Rojo@gmail.com.")
+        #expect(format("at the rates they charge", context: none) == "at the rates they charge")
+    }
+
+    @Test func dollarGluesToTheWordAfter() {
+        #expect(format("echo dollar HOME", context: none) == "echo $HOME")
+        #expect(format("echo dollar sign HOME", context: none) == "echo $HOME")
+    }
+
+    @Test func dollarsAndSentenceEndDollarStayWords() {
+        #expect(format("it costs five dollars", context: none) == "it costs five dollars")
+        #expect(format("it costs one dollar.", context: none) == "it costs one dollar.")
+        #expect(format("press the dollar sign", context: none) == "press the dollar sign")
+    }
+
+    @Test func hashGluesToTheWordAfter() {
+        #expect(format("issue hash 42", context: none) == "issue #42")
+        #expect(format("love it hashtag win", context: none) == "love it #win")
+        #expect(format("issue pound sign 42", context: none) == "issue #42")
+        #expect(format("use the hash", context: none) == "use the hash")
+    }
+
+    @Test func percentGluesToTheNumberBefore() {
+        #expect(format("it is 50 percent done", context: none) == "it is 50% done")
+        #expect(format("it is 50 per cent done", context: none) == "it is 50% done")
+        #expect(format("percent", context: none) == "percent")
+        #expect(format("up 5 percent.", context: none) == "up 5 percent.")
+    }
 }
 
 struct ResolverTests {
