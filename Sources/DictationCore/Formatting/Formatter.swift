@@ -3,11 +3,13 @@ public struct FormattingContext: Sendable, Equatable {
     public var skills: [String]
     public var slashCommands: [String]
     public var flags: [String]
+    public var personalWords: [PersonalWord]
 
-    public init(skills: [String] = [], slashCommands: [String] = [], flags: [String] = []) {
+    public init(skills: [String] = [], slashCommands: [String] = [], flags: [String] = [], personalWords: [PersonalWord] = []) {
         self.skills = skills
         self.slashCommands = slashCommands
         self.flags = flags
+        self.personalWords = personalWords
     }
 
     /// Every string the resolver can produce, written as it would appear: `/grill-me`, `--dry-run`.
@@ -16,19 +18,20 @@ public struct FormattingContext: Sendable, Equatable {
     }
 }
 
-/// Turns a raw transcript into what a developer meant. Four stages run in order:
+/// Turns a raw transcript into what a developer meant. Five stages run in order:
 /// hesitations ("uh", "um") and stutters ("the the") are dropped,
 /// spoken symbols ("slash", "dot", "dash dash", "underscore") are recognised from `spokenSymbols`,
 /// a symbol that introduces a name ("/" or "--") is resolved against `context`,
+/// the user's own words (`context.personalWords`) are rewritten to their written form,
 /// then spoken breaks and list markers (`spokenBreaks`, `listMarkers`) lay the text out as lines and Markdown lists.
 /// Text where no rule fires comes back unchanged, apart from whitespace runs collapsing to one space.
 /// `style` adds to that: `formal` closes every sentence, and `shell` writes a command line instead (see `shellCommand`).
 public func format(_ raw: String, context: FormattingContext, style: DictationStyle = .default) -> String {
     switch style {
     case .default, .claudeCode:
-        layout(resolveNames(recognizeSymbols(removeDisfluencies(lex(raw))), context: context))
+        layout(applyPersonalWords(resolveNames(recognizeSymbols(removeDisfluencies(lex(raw))), context: context), context: context))
     case .formal:
-        formalSentences(layout(resolveNames(recognizeSymbols(withoutFormalCrutches(removeDisfluencies(lex(raw)))), context: context)))
+        formalSentences(layout(applyPersonalWords(resolveNames(recognizeSymbols(withoutFormalCrutches(removeDisfluencies(lex(raw)))), context: context), context: context)))
     case .shell:
         shellCommand(raw, context: context)
     }

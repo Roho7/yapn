@@ -29,7 +29,7 @@ final class AppController {
     private lazy var hotkey = RightOptionMonitor { [unowned self] isDown, at in
         send(isDown ? .hotkeyDown(at: at) : .hotkeyUp(at: at))
     }
-    /// Skill names come from disk at launch and again whenever the menu opens.
+    /// Skill names and personal words come from disk at launch and again whenever the menu opens.
     private var formattingContext = loadFormattingContext()
     private var accessibilityGranted = Permission.accessibility.isGranted
     private var accessibilityPoll: Timer?
@@ -331,7 +331,7 @@ private func loadOverrides() -> [String: DictationStyle] {
 }
 
 private func loadFormattingContext() -> FormattingContext {
-    FormattingContext(skills: SkillCatalog.load(), slashCommands: SkillCatalog.claudeCodeSlashCommands)
+    FormattingContext(skills: SkillCatalog.load(), slashCommands: SkillCatalog.claudeCodeSlashCommands, personalWords: PersonalWords.load())
 }
 
 private func measure<T>(_ body: () -> T) -> (T, Double) {
