@@ -8,8 +8,9 @@ private let stutterWords: Set<String> = ["a", "an", "the", "to", "of", "and", "f
 
 /// Words a speaker repeats on purpose or that the spoken-symbol and line-break rules read as words:
 /// "very very very good", "no no no", "ha ha ha", "dot dot dot". Repeats of these are never collapsed or flagged.
+/// Only one-word phrases count: the words inside "at the rate" ("the", "at") are ordinary English that stutters.
 let repeatExemptWords: Set<String> = {
-    let spoken = (spokenSymbols.flatMap(\.phrases) + spokenBreaks.flatMap(\.phrases)).flatMap { $0 }
+    let spoken = (spokenSymbols.flatMap(\.phrases) + spokenBreaks.flatMap(\.phrases)).filter { $0.count == 1 }.flatMap { $0 }
     return Set(spoken).union(["very", "really", "no", "yes", "ha", "haha", "blah", "la", "bye", "go"])
 }()
 

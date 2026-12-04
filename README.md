@@ -65,6 +65,14 @@ run /code-review on this branch
 open src/lib/auth.ts
 ```
 
+> "Email roho at the rate gmail dot com about issue hash 42, it's 50 percent done."
+
+```
+Email roho@gmail.com about issue #42, it's 50% done.
+```
+
+Also "dollar" (`echo dollar HOME` gives `echo $HOME`) and "at sign", "hashtag", "pound sign", "per cent".
+
 Skill names are matched against the skills you actually have installed. Yapn never invents one.
 
 ### Your own words

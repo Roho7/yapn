@@ -8,6 +8,7 @@ struct Glue: Equatable {
 struct Neighbours {
     let previous: Element?
     let next: Element?
+    let afterNext: Element?
     /// The word before is part of a flag already: the second dash in "dash dash dry dash run".
     let continuesFlag: Bool
 }
@@ -68,5 +69,34 @@ let spokenSymbols: [SpokenSymbol] = [
         symbol: "cd",
         names: nil,
         glue: { $0.previous?.isBareWord == true && $0.next?.isWord == true ? Glue(left: true, right: true) : nil }
+    ),
+    SpokenSymbol(
+        phrases: [["at", "the", "rate"], ["at", "sign"]],
+        symbol: "@",
+        names: nil,
+        glue: { around in
+            guard case .word(let next)? = around.next, next.text.lowercased() != "of" else { return nil }
+            var isEmail = next.text.contains(".")
+            if case .symbol(let dot, _)? = around.afterNext, dot.symbol == "." { isEmail = true }
+            return Glue(left: isEmail && around.previous?.isBareWord == true, right: true)
+        }
+    ),
+    SpokenSymbol(
+        phrases: [["dollar"], ["dollar", "sign"]],
+        symbol: "$",
+        names: nil,
+        glue: { $0.next?.isWord == true ? Glue(left: false, right: true) : nil }
+    ),
+    SpokenSymbol(
+        phrases: [["hash"], ["hashtag"], ["pound", "sign"]],
+        symbol: "#",
+        names: nil,
+        glue: { $0.next?.isWord == true ? Glue(left: false, right: true) : nil }
+    ),
+    SpokenSymbol(
+        phrases: [["percent"], ["per", "cent"]],
+        symbol: "%",
+        names: nil,
+        glue: { $0.previous?.isBareWord == true ? Glue(left: true, right: false) : nil }
     ),
 ]
