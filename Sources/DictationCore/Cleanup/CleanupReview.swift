@@ -15,6 +15,8 @@ public enum CleanupRejection: Sendable, Equatable, CustomStringConvertible {
     case deletedWords([String])
     /// Too few of the input's content words survived: it summarised, or dropped what the speaker meant.
     case droppedMeaning(kept: Int, of: Int)
+    /// A content word of the correction's replacement is missing: the cleaner kept the version the speaker retracted.
+    case droppedReplacement(String)
     /// A negation appeared or went away: "don't ship it" became "ship it".
     case flippedNegation
     /// The output is mostly capitals where the input was not: the model shouted.
@@ -34,6 +36,7 @@ public enum CleanupRejection: Sendable, Equatable, CustomStringConvertible {
         case .addedWords(let words): "added words: \(words.joined(separator: " "))"
         case .deletedWords(let words): "deleted words the command needs: \(words.joined(separator: " "))"
         case .droppedMeaning(let kept, let total): "kept \(kept) of \(total) content words"
+        case .droppedReplacement(let word): "dropped \(word) from the correction"
         case .flippedNegation: "added or dropped a negation"
         case .shouting: "wrote the text in capitals"
         case .multiline: "wrote more than one line"
@@ -47,10 +50,11 @@ public enum CleanupRejection: Sendable, Equatable, CustomStringConvertible {
 /// - every code token and number comes through exactly, unless a correction cue may have retracted it;
 /// - a transcript holding a question still holds one, and without a correction cue a negation neither appears nor goes;
 /// - at most one new content word, plus one per five the output has, may appear, so a reply or an explanation fails;
-/// - one of the input's distinct content words per five it has may go, or half after a correction cue, so a summary fails
+/// - one of the input's distinct content words per six it has may go, or half after a correction cue, so a summary fails
 ///   and a short sentence keeps every one ("she wants, she needs" may not become "she wants"). A word in a clause the
 ///   speaker abandoned is free ("try" in "we could try, we could use"), and a near spelling counts as the same word,
-///   so a transcription slip may be fixed ("billin" is "billing").
+///   so a transcription slip may be fixed ("billin" is "billing");
+/// - the replacement after the last correction cue survives whole, so the retracted version is the one that goes.
 public func reviewCleanup(input: String, output: String) -> CleanupRejection? {
     if output.allSatisfy(\.isWhitespace) { return input.allSatisfy(\.isWhitespace) ? nil : .empty }
 
@@ -71,7 +75,11 @@ public func reviewCleanup(input: String, output: String) -> CleanupRejection? {
     let dropped = said.filter { word in !written.contains { isSameWord($0, word) } }
     let spoken = spokenWords(input)
     let lost = dropped.filter { !isAbandoned($0, in: spoken) }
-    if lost.count > said.count / (corrected ? 2 : 5) { return .droppedMeaning(kept: said.count - dropped.count, of: said.count) }
+    if lost.count > said.count / (corrected ? 2 : 6) { return .droppedMeaning(kept: said.count - dropped.count, of: said.count) }
+    if let replacement = replacementAfterLastCue(input),
+       let missing = contentWords(String(replacement)).first(where: { word in !written.contains { isSameWord($0, word) } }) {
+        return .droppedReplacement(missing)
+    }
     return nil
 }
 
@@ -88,6 +96,12 @@ private var correctionCue: Regex<Substring> {
 
 func hasCorrectionCue(_ text: String) -> Bool {
     text.contains(correctionCue)
+}
+
+/// The text after the last cue, which is the speaker's final version. "scratch" names what goes, not what replaces it.
+private func replacementAfterLastCue(_ text: String) -> Substring? {
+    guard let cue = text.matches(of: correctionCue).last, !cue.output.lowercased().hasPrefix("scratch") else { return nil }
+    return text[cue.range.upperBound...]
 }
 
 /// The same stem, or a spelling a letter or two off it that shares all but one of the shorter word's letters up front.

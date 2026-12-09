@@ -180,3 +180,15 @@ struct ShortSentenceReviewTests {
                               output: "What kind of tests do we have for the billing module?") == nil)
     }
 }
+
+struct CorrectionReplacementTests {
+    @Test func keepingTheRetractedVersionIsRejected() {
+        let input = "Keep the words under fifty words I mean keep the responses under fifty words."
+        #expect(reviewCleanup(input: input, output: "Keep the words under fifty words.") == .droppedReplacement("respons"))
+        #expect(reviewCleanup(input: input, output: "Keep the responses under fifty words.") == nil)
+    }
+
+    @Test func scratchNamesWhatGoes() {
+        #expect(reviewCleanup(input: "Add milk, eggs and bread. Actually scratch the bread.", output: "Add milk and eggs.") == nil)
+    }
+}
