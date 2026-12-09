@@ -17,35 +17,31 @@ struct FormalCleanupTests {
     @Test func crutchesIntensifiersAndOpeningConjunctionsMayGo() {
         #expect(reviewCleanup(
             input: "And so I just wanted to say, like, we're really proud of the team.",
-            output: "I wanted to say we're proud of the team.",
-            formal: true
-        ) == nil)
-        #expect(reviewCleanup(input: "But like, the launch went well.", output: "The launch went well.", formal: true) == nil)
+            output: "I wanted to say we're proud of the team.") == nil)
+        #expect(reviewCleanup(input: "But like, the launch went well.", output: "The launch went well.") == nil)
     }
 
     @Test func formalRejectsAModelThatShoutsButKeepsAcronyms() {
         let input = "We're hiring two engineers for the platform team."
-        #expect(reviewCleanup(input: input, output: "WE'RE HIRING TWO ENGINEERS FOR THE PLATFORM TEAM.", formal: true) == .shouting)
-        #expect(reviewCleanup(input: "we're hiring for the api team", output: "We're hiring for the API team.", formal: true) == nil)
-        #expect(reviewCleanup(input: "READ THE API DOCS", output: "READ THE API DOCS.", formal: true) == nil)
+        #expect(reviewCleanup(input: input, output: "WE'RE HIRING TWO ENGINEERS FOR THE PLATFORM TEAM.") == .shouting)
+        #expect(reviewCleanup(input: "we're hiring for the api team", output: "We're hiring for the API team.") == nil)
+        #expect(reviewCleanup(input: "READ THE API DOCS", output: "READ THE API DOCS.") == nil)
     }
 
     @Test func caseAndPunctuationChangesAreTheEdit() {
-        #expect(reviewCleanup(input: "thanks maria. see you monday", output: "Thanks, Maria. See you Monday.", formal: true) == nil)
-        #expect(reviewCleanup(input: "thanks maria. see you monday", output: "Thanks, Maria. See you Monday.") == .cosmeticOnly)
+        #expect(reviewCleanup(input: "thanks maria. see you monday", output: "Thanks, Maria. See you Monday.") == nil)
     }
 
     @Test func meaningfulWordsAndQuestionsStay() {
-        #expect(reviewCleanup(input: "We shipped the new billing flow.", output: "We shipped the flow.", formal: true)
-            == .deletedWords(["new", "billing"]))
-        #expect(reviewCleanup(input: "Are you free on Monday?", output: "Let me know if you are free on Monday.", formal: true)
+        #expect(reviewCleanup(input: "We shipped the new billing flow.", output: "We shipped the flow.") == .droppedMeaning(kept: 2, of: 4))
+        #expect(reviewCleanup(input: "Are you free on Monday?", output: "Let me know if you are free on Monday.")
             == .droppedQuestionMark)
-        #expect(reviewCleanup(input: "Great post.", output: "Great post! Thanks for sharing this insight.", formal: true)
-            == .addedWords(["thanks", "for", "sharing", "this", "insight"]))
+        #expect(reviewCleanup(input: "Great post.", output: "Great post! Thanks for sharing this insight.")
+            == .addedWords(["thank", "shar", "insight"]))
     }
 
     @Test func codeTokensStayVerbatim() {
-        #expect(reviewCleanup(input: "we moved to src/lib/auth.ts", output: "We moved to the auth module.", formal: true)
+        #expect(reviewCleanup(input: "we moved to src/lib/auth.ts", output: "We moved to the auth module.")
             == .droppedToken("src/lib/auth.ts"))
     }
 }

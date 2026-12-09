@@ -365,3 +365,19 @@ struct SpokenBreakTests {
         #expect(format("add a new line after the import", context: none) == "add a new line after the import")
     }
 }
+
+struct RestatedClauseTests {
+    @Test func aClauseSaidAgainAfterAStumbleKeepsTheSecondVersion() {
+        #expect(format("We can remove the field rail later on, for n remove the column later on, but for now we can just remove the field.", context: none)
+            == "We can remove the column later on, but for now we can just remove the field.")
+        #expect(format("we can drop the legacy endpoint later on, drop the whole table later on", context: none)
+            == "we can drop the whole table later on")
+    }
+
+    @Test func twoRealActionsWithTheSameEndingStay() {
+        let text = "I called Ana on Monday, then called Bob on Monday."
+        #expect(format(text, context: none) == text)
+        let list = "Send the report to Ana by Friday, and send the invoice to Bob by Friday."
+        #expect(format(list, context: none) == list)
+    }
+}

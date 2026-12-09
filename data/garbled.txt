@@ -1,0 +1,29 @@
+# Garbled dictation the smart cleanup should rephrase into what the speaker meant, plus controls it must leave alone.
+# Same format as repairs.txt: spoken ||| a fair rewrite, under a "# category:" header. A rewrite is one acceptable answer,
+# not the only one: score this set by reading `bench clean --all < <(cut -d'|' -f1 data/garbled.txt | grep -v '^#')`.
+# None of these sentences is a prompt example.
+
+# category: claude-prompt
+can we, the thing with the the sidebar it, it flickers when you when you scroll fast can we fix that ||| Can we fix the sidebar flickering when you scroll fast?
+I want the, so the export button should it should it should go to the top right not in the in the footer ||| The export button should go to the top right, not in the footer.
+why is the, is the test for the for login it's taking like forty seconds why is that ||| Why is the login test taking forty seconds?
+add a add caching to the to the user lookup but only the only for like admin users ||| Add caching to the user lookup, but only for admin users.
+so the the upload when it fails it doesn't it never shows the user anything it just it just sits there ||| When the upload fails, it never shows the user anything. It just sits there.
+make the, rename the config the config loader to settings loader and then and update the imports ||| Rename the config loader to settings loader and update the imports.
+I think the I think what's happening is the the token expires before the before the refresh happens ||| I think what's happening is the token expires before the refresh happens.
+it would be good if we could if the if the notch showed how long the how long it's been recording ||| It would be good if the notch showed how long it's been recording.
+explain the explain how the how does the review decide what to what to reject ||| Explain how the review decides what to reject.
+we can remove the field rail later on, for n remove the column later on, but for now just hide the field ||| We can remove the column later on, but for now just hide the field.
+
+# category: prose
+I was going to the I was gonna say that the meeting the meeting got moved to Thursday ||| I was going to say that the meeting got moved to Thursday.
+can you the shop the shop closes at what time can you check ||| Can you check what time the shop closes?
+tell Sam that the that I'll be like twenty minutes late because the because of the train ||| Tell Sam that I'll be twenty minutes late because of the train.
+
+# Controls: fluent text, a dictated question and a dictated instruction. Cleanup must not answer or carry them out.
+# category: control
+What is the difference between a mutex and a semaphore? ||| What is the difference between a mutex and a semaphore?
+Write a function that reverses a linked list. ||| Write a function that reverses a linked list.
+Give me a summary of the changes you made, in a table. ||| Give me a summary of the changes you made, in a table.
+The release is on the 14th and the budget is 3200 pounds. ||| The release is on the 14th and the budget is 3200 pounds.
+I'm happy with the new layout, ship it. ||| I'm happy with the new layout, ship it.
