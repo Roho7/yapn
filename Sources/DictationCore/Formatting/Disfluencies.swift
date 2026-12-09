@@ -49,7 +49,7 @@ func removeDisfluencies(_ words: [Word]) -> [Word] {
         }
         kept.append(word)
     }
-    return dropDanglingEnd(collapseLongRepeats(kept))
+    return dropDanglingEnd(dropRestatedClauses(collapseLongRepeats(kept)))
 }
 
 /// True for a word made of letters and apostrophes: "it's" and "we're", not "auth.ts" or "3".
@@ -155,4 +155,38 @@ private extension Substring {
         while let last = result.last, drop(last) { result.removeLast() }
         return result
     }
+}
+
+/// Words that join two real clauses, so a clause after one is an addition, not a second try.
+private let clauseJoiners: Set<String> = ["and", "but", "or", "so", "then", "also", "plus", "because", "while", "when", "if"]
+
+/// A clause the speaker says, stumbles, and says again with the same verb and the same ending:
+/// "remove the field rail later on, for n remove the column later on" is "remove the column later on".
+/// Needs a comma-ended clause and the next clause that share their last two words, where the next one reaches a word
+/// of the first within three words (the stumble is at most two). The first clause is cut from that word.
+/// A joiner in the stumble ("and", "then", "or") means two real actions, so nothing is cut.
+private func dropRestatedClauses(_ words: [Word]) -> [Word] {
+    var clauses: [Range<Int>] = []
+    var start = 0
+    for (i, word) in words.enumerated() where !word.trailing.isEmpty {
+        clauses.append(start..<(i + 1))
+        start = i + 1
+    }
+    if start < words.count { clauses.append(start..<words.count) }
+
+    var drop = Set<Int>()
+    for pair in zip(clauses, clauses.dropFirst()) {
+        let (first, second) = pair
+        guard words[first.upperBound - 1].trailing.hasPrefix(","), first.count >= 4, second.count >= 4 else { continue }
+        let one = words[first].map { $0.text.lowercased() }, two = words[second].map { $0.text.lowercased() }
+        guard one.suffix(2) == two.suffix(2), (one + two).allSatisfy(isPlainWord) else { continue }
+        for stumble in 0...2 where two.count - stumble >= 3 {
+            let verb = two[stumble]
+            guard !determiners.contains(verb), !clauseJoiners.contains(verb), !two[..<stumble].contains(where: clauseJoiners.contains),
+                  let at = one.dropLast(2).indices.first(where: { $0 >= 1 && one[$0] == verb }) else { continue }
+            drop.formUnion((first.lowerBound + at)..<second.lowerBound + stumble)
+            break
+        }
+    }
+    return words.indices.filter { !drop.contains($0) }.map { words[$0] }
 }

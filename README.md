@@ -171,13 +171,13 @@ Yapn lives in your notch. Grows out when you're speaking to it, disappears once 
 
 Out of the box, Yapn removes fillers and stutters, turns spoken symbols into code, and builds lists. That's all rules, and it works on any Mac.
 
-Turn on Apple Intelligence and it gets a lot smarter. It catches self-corrections, cleans up long stretches of hesitation, polishes what you write on LinkedIn and in Mail, and turns spoken commands into real ones.
+Turn on Apple Intelligence and it gets a lot smarter. It catches self-corrections, rewrites hesitant or garbled sentences into what you meant, polishes what you write on LinkedIn and in Mail, and turns spoken commands into real ones.
 
 1. You need a Mac with Apple Silicon running macOS 26.
 2. Open System Settings > Apple Intelligence & Siri and turn on Apple Intelligence. The first time, it downloads its model.
 3. Click Yapn in the menu bar and switch on **Smart cleanup**.
 
-It runs on your Mac, like everything else. And it only steps in when your words need it, so everyday dictation stays instant. Without Apple Intelligence, Yapn simply skips these steps and types what the rules give it.
+It runs on your Mac, like everything else. It never answers or acts on what you say: if its rewrite adds, drops or flips anything, Yapn types the rule output instead. Without Apple Intelligence, Yapn simply skips these steps and types what the rules give it.
 
 ## Build from source
 

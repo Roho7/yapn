@@ -1,5 +1,6 @@
 /// A second pass over the formatted transcript for what rules cannot do: self-corrections
-/// ("Monday, no wait, Tuesday"), hesitant restarts ("we should, we should, you know, add"), and lists spoken without markers.
+/// ("Monday, no wait, Tuesday"), hesitant restarts and garbled phrasing rewritten as the speaker meant it,
+/// and lists spoken without markers.
 public protocol TranscriptCleaner: Sendable {
     /// `instructions` is the style's system prompt, `cleanupPolicy(for:).instructions`.
     func clean(_ text: String, instructions: String) async throws -> String
@@ -13,7 +14,7 @@ extension TranscriptCleaner {
 }
 
 public enum CleanupOutcome: Sendable, Equatable {
-    /// No correction cue, restart, hesitation or list shape, so the cleaner was not asked.
+    /// The style's gate let the text through without the cleaner: too short to be a sentence, or a command with nothing to drop.
     case skipped
     /// The cleaner's text, which passed `reviewCleanup`.
     case accepted(String)
@@ -58,60 +59,4 @@ public func cleanup(_ formatted: String, with cleaner: any TranscriptCleaner, st
     let elapsed = start.duration(to: clock.now)
     let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
     return CleanupResult(input: formatted, outcome: outcome, seconds: seconds)
-}
-
-/// The cleaner can only help a correction, a restart, heavy hesitation, or an unmarked list. Heavy means two or more
-/// crutches or comma-split repeats ("so, like, the, the build"): one "so" or "you know" is how people talk.
-/// A list needs separators: two commas, or a comma and an "and" ("milk, eggs and bread").
-/// Text the rules already laid out on lines is left alone.
-/// Every check is a string check, so a transcript that needs nothing never waits for the model.
-func mayNeedCleanup(_ text: String) -> Bool {
-    if hasCorrectionCue(text) || hasRestartSignal(text) || hesitationMarks(text) >= 2 { return true }
-    guard !text.contains("\n") else { return false }
-    let commas = text.filter { $0 == "," }.count
-    return commas >= 2 || (commas == 1 && text.contains(/\band\b/.ignoresCase()))
-}
-
-/// A restart the rules cannot repair without risking real prose. Two shapes:
-/// a phrase of one to four words the rules kept said twice ("that that", "I think I think", "I was going to I was going to"),
-/// and a short phrase abandoned and begun again ("I want to, I need to").
-/// The last is also "what it doesn't do is that", the speaker starting "what X is" and swerving to "that".
-/// It also fires on real prose ("what I need is that you review it"), costing one wasted call, never a wrong edit.
-func hasRestartSignal(_ text: String) -> Bool {
-    let words = lex(text)
-    let key = { (word: Word) in word.text.lowercased() }
-    func bareRepeatable(_ word: Word) -> Bool {
-        word.trailing.isEmpty && isPlainWord(word.text) && !repeatExemptWords.contains(key(word))
-    }
-    let saidTwice = words.indices.contains { i in
-        (1...4).contains { size in
-            i + 2 * size <= words.count && words[i..<i + size].allSatisfy(bareRepeatable)
-                && words[i..<i + size].map(key) == words[i + size..<i + 2 * size].map(key)
-        }
-    }
-    return saidTwice || hasCommaRestart(words) || text.contains(pseudoCleftSwerve)
-}
-
-private var pseudoCleftSwerve: Regex<Substring> { /\bwhat(?:\s+[\w'\u{2019}]+){1,5}?\s+(?:is|was)\s+that\b/.ignoresCase() }
-
-/// "I want to, I need to": a clause of two to four words ended by a comma, then a clause that opens with the same
-/// word and ends its first as many words with the same word. Different tails ("In the end, in the morning") are parallel
-/// phrasing, not a restart.
-private func hasCommaRestart(_ words: [Word]) -> Bool {
-    var clauses: [(words: [String], endsWithComma: Bool)] = []
-    var current: [String] = []
-    for word in words {
-        current.append(word.text.lowercased())
-        if !word.trailing.isEmpty {
-            clauses.append((current, word.trailing.hasPrefix(",")))
-            current = []
-        }
-    }
-    clauses.append((current, false))
-    return zip(clauses, clauses.dropFirst()).contains { first, second in
-        let size = first.words.count
-        guard first.endsWithComma, (2...4).contains(size), second.words.count >= size else { return false }
-        return first.words.first == second.words.first && first.words.last == second.words[size - 1]
-            && !first.words.contains(where: repeatExemptWords.contains)
-    }
 }
